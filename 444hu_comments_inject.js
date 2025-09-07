@@ -1,7 +1,6 @@
 import Backburner from "./backburner.js";
 
 var backburner = new Backburner(["afterRender"]);
-var firstInitDone444hsz = false;
 var lastUrl444hsz = null;
 
 (function () {
@@ -20,17 +19,6 @@ var lastUrl444hsz = null;
         throw new Error("router not ready");
       }
     } catch (error) {
-      setTimeout(waitForRouter, 200);
-    }
-
-    if (app) {
-      router = app.__container__.lookup("router:main");
-      if (router.currentRouteName != null) {
-        start444hsz();
-      } else {
-        setTimeout(waitForRouter, 200);
-      }
-    } else {
       setTimeout(waitForRouter, 200);
     }
   }
@@ -817,8 +805,6 @@ var lastUrl444hsz = null;
     }
 
     function firstInit() {
-      if (firstInitDone444hsz) return;
-      firstInitDone444hsz = true;
       trackPageChange();
       startInit();
     }
