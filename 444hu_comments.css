@@ -352,7 +352,7 @@ div#comments_wrapper {
   /* --border-secondary-color: #dedede; */
   --settings-bgcolor: #eee;
   --comments-bgcolor-light: #f8f8f8;
-  --comments-bgcolor-dark: #1b1b1b;
+  --comments-bgcolor-dark: #262626;
   --comments-bgcolor: var(--comments-bgcolor-light);
   --accent-color: #bebebe;
 }
