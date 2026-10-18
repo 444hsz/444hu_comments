@@ -8,31 +8,19 @@ var lastUrl444hsz = null;
   let app, router;
 
   function waitForRouter() {
-    app = new requirejs("n3/app").default.NAMESPACES.filter((n) => {
-      return n.name === "n3";
-    })[0];
-
     try {
-      router = app.__container__.lookup("router:main");
-      if (router.currentRouteName != null) {
+      app = new requirejs("n3/app").default.NAMESPACES.find(
+        (namespace) => namespace.name === "n3",
+      );
+      router = app?.__container__.lookup("router:main");
+      if (router?.currentRouteName != null) {
         start444hsz();
-      } else {
-        throw new Error("router not ready");
+        return;
       }
     } catch (error) {
-      setTimeout(waitForRouter, 200);
+      // The page's loader and application may become available after injection.
     }
-
-    if (app) {
-      router = app.__container__.lookup("router:main");
-      if (router.currentRouteName != null) {
-        start444hsz();
-      } else {
-        setTimeout(waitForRouter, 200);
-      }
-    } else {
-      setTimeout(waitForRouter, 200);
-    }
+    setTimeout(waitForRouter, 200);
   }
 
   waitForRouter();
@@ -44,6 +32,8 @@ var lastUrl444hsz = null;
       _commentsSectionInsertMethod = 0,
       _commentsLoaded = false,
       _commentsSectionLoadRetries,
+      _initTimer,
+      _initGeneration = 0,
       _commentsButtonTopEl = null,
       _defaultForumShortName = "444hu",
       _defaultUserForumShortName = "444hsz",
@@ -54,10 +44,10 @@ var lastUrl444hsz = null;
       _parentEl = null,
       _darkMode = false,
       _baseUrl = document.querySelector(
-        'meta[name="444hsz-extension-baseurl"]'
+        'meta[name="444hsz-extension-baseurl"]',
       )["content"],
       _version = document.querySelector(
-        'meta[name="444hsz-extension-version"]'
+        'meta[name="444hsz-extension-version"]',
       )["content"];
 
     const _useTempUserForumFrom = new Date("2022-08-03T20:00:00+02:00");
@@ -191,12 +181,12 @@ var lastUrl444hsz = null;
     function scrollToHash() {
       if (window.location.hash.startsWith("#comment")) {
         document.querySelector(".comments-toggle").click();
-        document.getElementById("comments").scrollIntoView();
+        document.getElementById("comments_wrapper").scrollIntoView();
       }
     }
 
     function getDisqusUrl() {
-      let url = document.URL.split("?")[0];
+      let url = document.URL.split(/[?#]/)[0];
       if (pageIsFociArticle()) {
         let d =
           router.get("currentRoute.params.year") +
@@ -260,7 +250,7 @@ var lastUrl444hsz = null;
         document,
         null,
         XPathResult.UNORDERED_NODE_SNAPSHOT_TYPE,
-        null
+        null,
       );
 
       if (ss.snapshotLength) {
@@ -271,6 +261,14 @@ var lastUrl444hsz = null;
       }
 
       _commentsLoaded = false;
+    }
+
+    function validForumShortname(value) {
+      const shortname = (value || "").trim().toLowerCase();
+      // A pasted or stored value must remain a single Disqus subdomain.
+      return /^[a-z0-9-]+$/.test(shortname)
+        ? shortname
+        : _defaultUserForumShortName;
     }
 
     function initButtons() {
@@ -308,7 +306,7 @@ var lastUrl444hsz = null;
           "_444hsz_sidebar",
           +document
             .getElementById("comments_wrapper")
-            .classList.toggle("sidebar")
+            .classList.toggle("sidebar"),
         );
         document
           .querySelector("div#comments_tabs .titlebar button.button-sidebar")
@@ -356,7 +354,7 @@ var lastUrl444hsz = null;
               if (p.classList.contains("legacy")) {
                 _commentsButtonTopEl.style.setProperty(
                   "margin",
-                  "-10px 0 22px"
+                  "-10px 0 22px",
                 );
               }
               return true;
@@ -368,7 +366,7 @@ var lastUrl444hsz = null;
               if (p.nextElementSibling) {
                 p.parentElement.insertBefore(
                   _commentsButtonTopEl,
-                  p.nextElementSibling.nextElementSibling
+                  p.nextElementSibling.nextElementSibling,
                 );
 
                 _commentsButtonTopEl.className =
@@ -378,7 +376,7 @@ var lastUrl444hsz = null;
               } else {
                 p.parentElement.parentElement.insertBefore(
                   _commentsButtonTopEl,
-                  p.parentElement.nextElementSibling
+                  p.parentElement.nextElementSibling,
                 );
                 _commentsButtonTopEl.className =
                   _commentsButtonTopEl.nextElementSibling.className;
@@ -423,7 +421,7 @@ var lastUrl444hsz = null;
           .classList.add("hide");
         storeSetting("_444hsz_announcement_read", 1);
         document.querySelector(
-          ".comments-settings label>input#rulesToggle"
+          ".comments-settings label>input#rulesToggle",
         ).checked = false;
       }
 
@@ -467,7 +465,7 @@ var lastUrl444hsz = null;
         }
 
         document.querySelector(
-          ".comments-settings label>input#recommendationsToggle"
+          ".comments-settings label>input#recommendationsToggle",
         ).onclick = onClickRecommendationsToggle;
         if (null == document.querySelector("#recommendationsToggleStyle")) {
           addHideStyle();
@@ -475,9 +473,11 @@ var lastUrl444hsz = null;
       }
 
       function onChangeUserForumShortname() {
-        _userForumShortName = this.value
-          ? this.value
-          : _defaultUserForumShortName;
+        _userForumShortName = validForumShortname(this.value);
+        this.value =
+          _userForumShortName === _defaultUserForumShortName
+            ? ""
+            : _userForumShortName;
         storeSetting("_444hsz_user_forum_shortname", _userForumShortName);
       }
 
@@ -497,33 +497,33 @@ var lastUrl444hsz = null;
       }
 
       document.querySelector(
-        "#comments_tabs .titlebar button.button-sidebar"
+        "#comments_tabs .titlebar button.button-sidebar",
       ).onclick = onClickSidebarToggle;
       document.querySelector(
-        "#comments_tabs .titlebar button.button-settings"
+        "#comments_tabs .titlebar button.button-settings",
       ).onclick = onClickToggleSettings;
 
       document.getElementById("tab-user").onclick = onClickForumUser;
       document.getElementById("tab-444hu").onclick = onClickForum444hu;
 
       document.querySelector(
-        ".comments-contents .forum-rules .close-button"
+        ".comments-contents .forum-rules .close-button",
       ).onclick = onClickCloseRules;
       document.querySelector(
-        ".comments-contents .forum-rules .text-close-button"
+        ".comments-contents .forum-rules .text-close-button",
       ).onclick = onClickCloseRules;
       document.querySelector(".comments-settings input#rulesToggle").onclick =
         onClickRulesToggle;
 
       document.querySelector(
-        ".comments-settings input#autoloadToggle"
+        ".comments-settings input#autoloadToggle",
       ).onclick = onClickAutoloadToggle;
 
       document.querySelector(
-        ".comments-settings input#userForumShortName"
+        ".comments-settings input#userForumShortName",
       ).onchange = onChangeUserForumShortname;
       document.querySelector(
-        ".comments-settings input#userForumShortName"
+        ".comments-settings input#userForumShortName",
       ).onkeypress = onKeypressUserForumShortname;
 
       initRecommendationsToggle();
@@ -550,13 +550,16 @@ var lastUrl444hsz = null;
     }
 
     function applySettings() {
+      _userForumShortName = _defaultUserForumShortName;
       if (loadSetting("_444hsz_user_forum_shortname")) {
-        _userForumShortName = loadSetting("_444hsz_user_forum_shortname");
+        _userForumShortName = validForumShortname(
+          loadSetting("_444hsz_user_forum_shortname"),
+        );
         if (["444hsz3", "444hsz2", "negy"].includes(_userForumShortName)) {
           _userForumShortName = _defaultUserForumShortName;
         }
         document.querySelector(
-          ".comments-settings input#userForumShortName"
+          ".comments-settings input#userForumShortName",
         ).value =
           _userForumShortName == _defaultUserForumShortName
             ? ""
@@ -565,7 +568,7 @@ var lastUrl444hsz = null;
 
       // use temp forum if article date is in the forum outage interval
       const publishedEl = document.querySelector(
-        'meta[property="article:published_time"]'
+        'meta[property="article:published_time"]',
       );
       if (publishedEl) {
         const publishedDate = new Date(publishedEl.getAttribute("content"));
@@ -577,8 +580,8 @@ var lastUrl444hsz = null;
           if (!_useTempUserForum) {
             unloadDisqus();
             _useTempUserForum = true;
-            _userForumShortName = _tempUserForumShortName;
           }
+          _userForumShortName = _tempUserForumShortName;
           log("Article uses temporary forum");
         } else {
           if (_useTempUserForum) {
@@ -602,9 +605,8 @@ var lastUrl444hsz = null;
         document
           .querySelector(".comments-contents .forum-rules")
           .classList.add("hide");
-        document.querySelector(
-          ".comments-settings input#rulesToggle"
-        ).checked = false;
+        document.querySelector(".comments-settings input#rulesToggle").checked =
+          false;
       }
 
       if (loadSetting("_444hsz_show_disqus_recommendations") == 1) {
@@ -615,7 +617,7 @@ var lastUrl444hsz = null;
 
       if (loadSetting("_444hsz_autoload_comments") == 1) {
         document.querySelector(
-          ".comments-settings input#autoloadToggle"
+          ".comments-settings input#autoloadToggle",
         ).checked = true;
         document.querySelector(".comments-toggle").click();
       }
@@ -636,7 +638,7 @@ var lastUrl444hsz = null;
         case 0:
           _parentEl.insertBefore(
             _commentsSectionTempEl,
-            _parentEl.firstElementChild
+            _parentEl.firstElementChild,
           );
           break;
         case -1:
@@ -655,7 +657,7 @@ var lastUrl444hsz = null;
         case 4:
           _parentEl.nextElementSibling.lastElementChild.firstElementChild.insertBefore(
             _commentsSectionTempEl,
-            null
+            null,
           );
           _commentsSectionTempEl.style.setProperty("margin", "0");
           break;
@@ -663,7 +665,7 @@ var lastUrl444hsz = null;
           _parentEl.nextElementSibling.nextElementSibling.lastElementChild.firstElementChild.insertBefore(
             _commentsSectionTempEl,
             _parentEl.nextElementSibling.nextElementSibling.lastElementChild
-              .firstElementChild.lastElementChild
+              .firstElementChild.lastElementChild,
           );
           _commentsSectionTempEl.style.setProperty("margin", "0");
           break;
@@ -729,7 +731,7 @@ var lastUrl444hsz = null;
           document,
           null,
           XPathResult.UNORDERED_NODE_SNAPSHOT_TYPE,
-          null
+          null,
         );
         if (btns.snapshotLength) {
           for (let i = 0; i < btns.snapshotLength; i++) {
@@ -773,15 +775,17 @@ var lastUrl444hsz = null;
         "--comments-bgcolor",
         _darkMode
           ? "var(--comments-bgcolor-dark)"
-          : "var(--comments-bgcolor-light)"
+          : "var(--comments-bgcolor-light)",
       );
 
       log("Dark mode: " + _darkMode);
     }
 
-    async function init() {
+    async function init(generation) {
+      const isArticle = await pageIsArticle();
+      if (generation !== _initGeneration) return;
       console.group("%c[444hsz]", "color: #29af0a;", "log");
-      if (await pageIsArticle()) {
+      if (isArticle) {
         if (reset()) {
           initDarkMode();
           initCommentsSection();
@@ -793,21 +797,19 @@ var lastUrl444hsz = null;
           log(
             "Added comments section for: '" +
               router.get("currentRoute.params.slug") +
-              "'"
+              "'",
           );
           _commentsSectionLoadRetries--;
         } else {
           log(
             "Failed to add comments section for: '" +
               router.get("currentRoute.params.slug") +
-              "'"
+              "'",
           );
           if (_commentsSectionLoadRetries > 0) {
             _commentsSectionLoadRetries--;
             log("Retries left: " + _commentsSectionLoadRetries);
-            setTimeout(() => {
-              init();
-            }, 500);
+            scheduleInit(generation, 500);
           }
         }
       } else {
@@ -823,11 +825,19 @@ var lastUrl444hsz = null;
       startInit();
     }
 
+    function scheduleInit(generation, delay) {
+      _initTimer = setTimeout(() => {
+        void init(generation).catch((error) => {
+          console.groupEnd();
+          console.error("[444hsz] Initialization failed", error);
+        });
+      }, delay);
+    }
+
     function startInit() {
+      clearTimeout(_initTimer);
       _commentsSectionLoadRetries = 10;
-      setTimeout(() => {
-        init();
-      }, 1000);
+      scheduleInit(++_initGeneration, 1000);
     }
 
     // when page is rendered by backend (on first pageload)
@@ -844,7 +854,7 @@ var lastUrl444hsz = null;
           }
         },
       },
-      "change"
+      "change",
     );
   }
 })();
