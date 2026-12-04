@@ -7,11 +7,8 @@ var lastUrl444hsz = null;
   let app, router;
 
   function waitForRouter() {
-    app = new requirejs("n3/app").default.NAMESPACES.filter((n) => {
-      return n.name === "n3";
-    })[0];
-
     try {
+      app = globalThis.emberInspectorApps[0].app;
       router = app.__container__.lookup("router:main");
       if (router.currentRouteName != null) {
         start444hsz();
