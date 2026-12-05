@@ -4,7 +4,11 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createContext, Script } from "node:vm";
 
-import { createChromeStub, fetchSites } from "./helpers/chrome_stub.mjs";
+import {
+  createChromeStub,
+  fetchSites,
+  release,
+} from "./helpers/chrome_stub.mjs";
 
 const TELEX = "*://telex.hu/*";
 const FOUR = "*://*.444.hu/*";
@@ -15,10 +19,10 @@ async function loadBackground(options) {
   const stub = createChromeStub(options);
   const context = createContext({
     chrome: stub.chrome,
-    fetch: fetchSites(),
+    fetch: fetchSites({}, options?.releases),
     console,
   });
-  for (const file of ["444hsz_sites.js", "background.js"]) {
+  for (const file of ["444hsz_sites.js", "444hsz_update.js", "background.js"]) {
     const path = new URL(`../${file}`, import.meta.url);
     new Script(await readFile(path, "utf8"), {
       filename: path.pathname,
@@ -156,4 +160,40 @@ test("listeners are wired: permission changes and startup re-sync, icon opens op
     "tabs.create",
     "chrome-extension://test/options.html",
   ]);
+});
+
+test("install, update and browser start schedule the update check", async () => {
+  for (const run of [
+    (bg) => bg.onInstalled({ reason: "install" }),
+    (bg) => bg.onInstalled({ reason: "update", previousVersion: "1.5.0" }),
+    (bg) => bg.onStartup(),
+  ]) {
+    const { background, state } = await loadBackground();
+    await run(background);
+    assert.deepEqual(state.alarms["444hsz-update-check"], {
+      delayInMinutes: 1,
+      periodInMinutes: 720,
+    });
+  }
+});
+
+test("browser start also restores the content scripts", async () => {
+  const { background, state } = await loadBackground({ granted: [TELEX] });
+  await background.onStartup();
+  assert.deepEqual(
+    state.registered.map((s) => s.id),
+    ["444hsz-multisite"],
+  );
+});
+
+test("the update alarm checks GitHub and marks the icon; other alarms do not", async () => {
+  const { background, state, listeners } = await loadBackground({
+    releases: [release("v1.6.0")],
+  });
+  assert.equal(listeners.onAlarm, background.onAlarm);
+  assert.equal(background.onAlarm({ name: "something-else" }), undefined);
+  assert.equal(state.badge.text, "");
+  await background.onAlarm({ name: "444hsz-update-check" });
+  assert.equal(state.badge.text, "↑");
+  assert.equal(state.stored.updateCheck.latest.version, "1.6.0");
 });

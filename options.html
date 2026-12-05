@@ -15,6 +15,36 @@
         az adott oldal tartalmát, és betölti rá a 444hsz Disqus-szálat.
       </p>
 
+      <section id="update" class="notice update" hidden>
+        <p>
+          <strong
+            >Új verzió érhető el: <span id="update-version"></span
+          ></strong>
+          (telepítve: <span id="update-current"></span>)
+        </p>
+        <p>
+          Ezt a bővítményt kézzel telepítetted, ezért a böngésző nem frissíti
+          magától. Így frissítheted:
+        </p>
+        <ol>
+          <li>
+            Töltsd le a ZIP-et a
+            <a id="update-link" href="#" target="_blank" rel="noopener"
+              >kiadás oldaláról</a
+            >, és csomagold ki <strong>ugyanabba a mappába</strong>, ahol a régi
+            van (a régi fájlok helyére). Ha git-klónból telepítettél, elég a
+            <code>git pull</code>. Más mappából betöltve a böngésző új
+            bővítménynek venné, és elvesznének a bekapcsolt oldalak.
+          </li>
+          <li>
+            Chrome, Edge, Opera: a <code>chrome://extensions</code> oldalon a
+            444hsz kártyáján kattints az <strong>Újratöltés</strong> (↻) gombra.
+            Firefox: az <code>about:debugging</code> oldalon, „Ez a Firefox”
+            alatt töltsd be újra.
+          </li>
+        </ol>
+      </section>
+
       <p id="notice" class="notice" hidden></p>
 
       <div class="toolbar">
@@ -47,6 +77,22 @@
       <h2>Nem támogatott oldalak</h2>
       <ul id="excluded" class="sites excluded"></ul>
 
+      <h2>Frissítések</h2>
+      <div class="toolbar">
+        <label class="update-setting">
+          <input id="update-enabled" type="checkbox" role="switch" />
+          Új verzió keresése a GitHubon (naponta kétszer)
+        </label>
+        <button id="update-now" type="button">Keresés most</button>
+      </div>
+      <p id="update-status" class="hint" aria-live="polite"></p>
+      <p class="hint">
+        A bővítmény ilyenkor csak a nyilvános kiadáslistát kéri le
+        (<code>api.github.com</code>); magáról és rólad semmit nem küld, de a
+        GitHub a kérésből látja az IP-címedet. Új verziónál a bővítmény ikonján
+        egy kis „↑” jelenik meg, és ez az oldal leírja a frissítés lépéseit.
+      </p>
+
       <details id="help" class="help">
         <summary>Mi van, ha véletlenül a „Tiltás” gombra kattintottam?</summary>
         <p>
@@ -61,6 +107,7 @@
     </main>
     <script src="444hsz_sites.js"></script>
     <script src="444hsz_import.js"></script>
+    <script src="444hsz_update.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

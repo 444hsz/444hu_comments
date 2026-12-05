@@ -9,8 +9,9 @@ Manifest V3 bővítmény, build lépés nélkül (nincs csomagoló vagy transpil
 | `manifest.json` | Nincs kötelező hosztengedély és nincs statikus content script: minden támogatott oldal `optional_host_permissions` (a tesztek ellenőrzik, hogy egyezik a `sites.json`-nal) |
 | `sites.json` | A 444hsz.com támogatott oldallistájának másolata (a `check_sites.py` és a napi `sites-sync` workflow figyeli) |
 | `444hsz_sites.js` | Közös oldalillesztő: hoszt/útvonal illesztés, szál-URL, cím, origin minta |
-| `background.js` | Service worker (Chrome) / event page (Firefox): a megadott engedélyek alapján regisztrálja a content scripteket, telepítéskor/frissítéskor megnyitja a beállításokat |
-| `options.html`, `options.js`, `options.css` | Beállítások oldal: oldalankénti kapcsoló (`permissions.request/remove`), „Mind be/ki”, magyarázó súgó |
+| `background.js` | Service worker (Chrome) / event page (Firefox): a megadott engedélyek alapján regisztrálja a content scripteket, telepítéskor/frissítéskor megnyitja a beállításokat, és ütemezi a frissítéskeresést (`alarms`, 12 óránként) |
+| `444hsz_update.js` | Frissítéskeresés kézzel telepített példányokhoz: a GitHub nyilvános kiadáslistájából (`api.github.com/repos/gszigethy/444hu_comments/releases`) kiválasztja a telepítettnél újabb kiadást (szemantikus verzió, a régi négy tagú is; bétát csak béta mellé), az eredményt a `storage.local`-ba menti, és az ikonra „↑” jelvényt tesz. A háttér és a beállítások oldal is használja |
+| `options.html`, `options.js`, `options.css` | Beállítások oldal: oldalankénti kapcsoló (`permissions.request/remove`), „Mind be/ki”, magyarázó súgó, új verziónál a frissítés lépései, a frissítéskeresés kapcsolója és „Keresés most” gombja |
 | `444hsz_import.js` | A 444hsz.com `settingsData.articleFeed.filters.sites` szűrőjének kiolvasása és értelmezése (a kiolvasás `scripting.executeScript`-tel egy 444hsz.com fülben történik, az engedélyt a végén visszavonja) |
 | `444hsz_multisite.js`, `444hsz_multisite.css` | A 444.hu-n kívüli oldalak content scriptje (izolált világban): cikkfelismerés, beszúrás a felderítés szabályai szerint, a blokk felépítése, SPA-követés (a cím 1 s-onkénti figyelése) |
 | `placements.json` | Oldalankénti beszúrási szabályok a 444.hu-n kívüli oldalakra: `after`/`before`/`append` (CSS-választólisták, az első látható találat nyer) és opcionális `like` (a blokk szélességét/bal szélét ennek az elemnek a méretéhez igazítja) |
@@ -93,6 +94,12 @@ a 444.hu a saját felületét használja.
 `_444hsz_sidebar`, `_444hsz_user_forum_enabled`, `_444hsz_user_forum_shortname`,
 `_444hsz_announcement_read`, `_444hsz_autoload_comments`,
 `_444hsz_show_disqus_recommendations`.
+
+A frissítéskeresés a bővítmény saját `storage.local`-jában tárol:
+`updateCheckEnabled` (`false` = kikapcsolva; hiányzik = bekapcsolva) és
+`updateCheck` (az utolsó keresés: `current`, `latest`, `checkedAt`, hibánál
+`error`). Ha a telepített verzió már más, mint a mentett `current`, a mentett
+eredményt a bővítmény figyelmen kívül hagyja.
 
 Az egyes oldalak felderítésének eredménye: [oldalak-felderites.md](oldalak-felderites.md).
 

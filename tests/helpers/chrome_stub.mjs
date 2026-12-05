@@ -11,6 +11,8 @@ export function createChromeStub({
   openTabs = [],
   settingsData = null,
   loads = true,
+  manifest = { version: "1.5.0" },
+  stored = {},
 } = {}) {
   const calls = [];
   const listeners = {};
@@ -25,6 +27,9 @@ export function createChromeStub({
     })),
     settingsData,
     loads,
+    stored: { ...stored },
+    alarms: {},
+    badge: { text: "", title: "444hsz – beállítások" },
   };
   const updated = new Set();
   const listener = (name) => ({
@@ -35,10 +40,45 @@ export function createChromeStub({
   const chrome = {
     runtime: {
       getURL: (path) => `chrome-extension://test/${path}`,
+      getManifest: () => manifest,
       onInstalled: listener("onInstalled"),
       onStartup: listener("onStartup"),
     },
-    action: { onClicked: listener("onClicked") },
+    action: {
+      onClicked: listener("onClicked"),
+      async setBadgeText({ text }) {
+        state.badge.text = text;
+      },
+      async setBadgeBackgroundColor({ color }) {
+        state.badge.color = color;
+      },
+      async setBadgeTextColor({ color }) {
+        state.badge.textColor = color;
+      },
+      async setTitle({ title }) {
+        state.badge.title = title;
+      },
+    },
+    alarms: {
+      onAlarm: listener("onAlarm"),
+      create(name, info) {
+        calls.push(["alarms.create", name]);
+        state.alarms[name] = info;
+      },
+    },
+    storage: {
+      local: {
+        async get(key) {
+          return key in state.stored ? { [key]: state.stored[key] } : {};
+        },
+        async set(items) {
+          Object.assign(state.stored, structuredClone(items));
+        },
+        async remove(key) {
+          delete state.stored[key];
+        },
+      },
+    },
     tabs: {
       onUpdated: {
         addListener: (callback) => updated.add(callback),
@@ -116,9 +156,29 @@ export function createChromeStub({
 }
 
 // Answers sites.json, and placements.json with the given rules (none by default).
-export function fetchSites(placements = {}) {
-  return async (url) => ({
-    json: async () =>
-      String(url).includes("placements") ? placements : siteList,
-  });
+// GitHub's release list answers `releases`: an array, an HTTP status number,
+// or an Error to throw as a network failure.
+export function fetchSites(placements = {}, releases = []) {
+  return async (url) => {
+    if (String(url).startsWith("https://api.github.com/")) {
+      if (releases instanceof Error) throw releases;
+      const status = typeof releases === "number" ? releases : 200;
+      return { ok: status === 200, status, json: async () => releases };
+    }
+    return {
+      json: async () =>
+        String(url).includes("placements") ? placements : siteList,
+    };
+  };
+}
+
+// A GitHub release as the API lists it.
+export function release(tag, extra = {}) {
+  return {
+    tag_name: tag,
+    html_url: `https://github.com/gszigethy/444hu_comments/releases/tag/${tag}`,
+    draft: false,
+    prerelease: /-(beta|rc)\./.test(tag),
+    ...extra,
+  };
 }

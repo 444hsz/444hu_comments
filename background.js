@@ -4,9 +4,11 @@
 // Registration is rebuilt from the real permissions every time, so there is no
 // separate on/off flag that could drift from what the browser allows.
 (function () {
-  // Chrome loads the matcher here; Firefox lists it in manifest background.scripts.
-  if (typeof importScripts === "function") importScripts("444hsz_sites.js");
+  // Chrome loads these here; Firefox lists them in manifest background.scripts.
+  if (typeof importScripts === "function")
+    importScripts("444hsz_sites.js", "444hsz_update.js");
   var Sites = globalThis.Hsz444Sites;
+  var Update = globalThis.Hsz444Update;
 
   var OPTIONS_PAGE = "options.html";
   var SCRIPT_444 = "444hu-comments";
@@ -95,7 +97,30 @@
     return Number(parts[0]) === 1 && Number(parts[1]) < 5;
   }
 
+  // Twice a day, first a minute after start. Browsers may drop alarms on
+  // restart, so this runs on install, update and every browser start.
+  function scheduleUpdateCheck() {
+    chrome.alarms.create(Update.ALARM, {
+      delayInMinutes: 1,
+      periodInMinutes: Update.PERIOD_MINUTES,
+    });
+  }
+
+  function checkForUpdate() {
+    return Update.check(chrome, fetch);
+  }
+
+  function onAlarm(alarm) {
+    if (alarm.name === Update.ALARM) return checkForUpdate();
+  }
+
+  function onStartup() {
+    scheduleUpdateCheck();
+    return sync();
+  }
+
   async function onInstalled(details) {
+    scheduleUpdateCheck();
     var scripts = await sync();
     if (details.reason === "install") {
       await openOptions("#telepites");
@@ -116,6 +141,9 @@
     plan: plan,
     sync: sync,
     onInstalled: onInstalled,
+    onStartup: onStartup,
+    onAlarm: onAlarm,
+    checkForUpdate: checkForUpdate,
     isBeforeMultisite: isBeforeMultisite,
     openOptions: openOptions,
   };
@@ -129,7 +157,8 @@
     chrome.runtime.onInstalled
   ) {
     chrome.runtime.onInstalled.addListener(onInstalled);
-    chrome.runtime.onStartup.addListener(sync);
+    chrome.runtime.onStartup.addListener(onStartup);
+    chrome.alarms.onAlarm.addListener(onAlarm);
     chrome.permissions.onAdded.addListener(sync);
     chrome.permissions.onRemoved.addListener(sync);
     chrome.action.onClicked.addListener(function () {
