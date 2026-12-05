@@ -78,6 +78,8 @@ test("a final release user is offered the newest final release only", () => {
   assert.deepEqual(Update.newest(releases, "1.5.1"), {
     version: "1.6.0",
     url: "https://github.com/gszigethy/444hu_comments/releases/tag/v1.6.0",
+    download:
+      "https://github.com/gszigethy/444hu_comments/releases/download/v1.6.0/444hu_comments-v1.6.0.zip",
   });
   assert.equal(Update.newest(releases, "1.6.0"), null);
 });
@@ -93,10 +95,18 @@ test("unusable input finds nothing; a release without a page links the list", ()
   assert.equal(Update.newest({ message: "rate limited" }, "1.5.0"), null);
   assert.equal(Update.newest([release("v2.0.0")], "dev"), null);
   assert.equal(Update.newest([null], "1.5.0"), null);
-  assert.equal(
-    Update.newest([{ tag_name: "v2.0.0" }], "1.5.0").url,
-    Update.RELEASES_PAGE,
+  const bare = Update.newest([{ tag_name: "v2.0.0" }], "1.5.0");
+  assert.equal(bare.url, Update.RELEASES_PAGE);
+  assert.equal(bare.download, Update.RELEASES_PAGE);
+  const noZip = Update.newest(
+    [
+      release("v2.0.0", {
+        assets: [{ name: "notes.txt", browser_download_url: "x" }],
+      }),
+    ],
+    "1.5.0",
   );
+  assert.equal(noZip.download, noZip.url);
 });
 
 async function checkWith(options = {}) {

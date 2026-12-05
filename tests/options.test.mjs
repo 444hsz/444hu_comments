@@ -332,6 +332,11 @@ test("a known update shows the banner with the steps and the release link", asyn
   assert.equal(page.$("update-version").textContent, "v1.6.0");
   assert.equal(page.$("update-current").textContent, "v1.5.1");
   assert.equal(page.$("update-link").href, "https://example.invalid/v1.6.0");
+  // An answer stored before download links existed falls back to the page.
+  assert.equal(
+    page.$("update-download").href,
+    "https://example.invalid/v1.6.0",
+  );
   assert.match(page.$("update").textContent, /Újratöltés/);
   assert.match(page.$("update-status").textContent, /Van új verzió\./);
   assert.equal(page.$("update-enabled").checked, true);
@@ -356,6 +361,7 @@ test("Keresés most asks GitHub and shows what it found", async (t) => {
   await page.settle();
   assert.equal(page.$("update").hidden, false);
   assert.equal(page.$("update-version").textContent, "v1.6.0");
+  assert.match(page.$("update-download").href, /444hu_comments-v1\.6\.0\.zip$/);
   assert.equal(page.state.badge.text, "↑");
 });
 

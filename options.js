@@ -179,6 +179,8 @@
       $("update-current").textContent =
         "v" + Update.installedVersion(chrome.runtime.getManifest());
       $("update-link").href = latest.url;
+      // Older stored answers have no download link yet.
+      $("update-download").href = latest.download || latest.url;
     }
     var status = "Az új verzió keresése ki van kapcsolva.";
     if (enabled) {

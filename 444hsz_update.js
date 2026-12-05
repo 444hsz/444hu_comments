@@ -47,6 +47,15 @@
     return manifest.version_name || manifest.version;
   }
 
+  // The release's ZIP: a download through the asset URL is what GitHub counts.
+  function zipAsset(release) {
+    var assets = Array.isArray(release.assets) ? release.assets : [];
+    var zip = assets.filter(function (asset) {
+      return /\.zip$/i.test(asset.name || "") && asset.browser_download_url;
+    })[0];
+    return zip ? zip.browser_download_url : null;
+  }
+
   // The newest release newer than `current`. Pre-releases are offered only
   // to someone who already runs one; drafts and unparsable tags never.
   function newest(releases, current) {
@@ -63,9 +72,11 @@
       best = { parsed: version, release: release };
     });
     if (!best) return null;
+    var url = best.release.html_url || RELEASES_PAGE;
     return {
       version: best.release.tag_name.replace(/^v/, ""),
-      url: best.release.html_url || RELEASES_PAGE,
+      url: url,
+      download: zipAsset(best.release) || url,
     };
   }
 

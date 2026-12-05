@@ -179,6 +179,12 @@ export function release(tag, extra = {}) {
     html_url: `https://github.com/gszigethy/444hu_comments/releases/tag/${tag}`,
     draft: false,
     prerelease: /-(beta|rc)\./.test(tag),
+    assets: [
+      {
+        name: `444hu_comments-${tag}.zip`,
+        browser_download_url: `https://github.com/gszigethy/444hu_comments/releases/download/${tag}/444hu_comments-${tag}.zip`,
+      },
+    ],
     ...extra,
   };
 }
