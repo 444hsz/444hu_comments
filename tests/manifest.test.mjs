@@ -20,6 +20,17 @@ test("optional host permissions are the supported sites plus the import origin",
   );
 });
 
+test("the version follows semantic versioning", () => {
+  assert.match(manifest.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
+  if (manifest.version_name !== undefined) {
+    assert.ok(
+      manifest.version_name.startsWith(manifest.version + "-"),
+      "version_name must be the version plus a pre-release suffix",
+    );
+    assert.match(manifest.version_name, /-(beta|rc)\.[1-9]\d*$/);
+  }
+});
+
 test("nothing is granted at install time", () => {
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.content_scripts, undefined);
