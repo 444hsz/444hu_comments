@@ -59,6 +59,26 @@ for (const failure of [
     assert.ok(h.document.getElementById("comments_wrapper"));
   });
 }
+test("current 444.hu build: app found through emberInspectorApps, no AMD loader", async (t) => {
+  const h = domHarness(t);
+  delete h.context.requirejs;
+  h.context.emberInspectorApps = [
+    { app: {} },
+    { app: { __container__: { lookup: () => h.router } } },
+  ];
+  await h.load(modern);
+  await h.tick(1000);
+  assert.equal(h.observers.length, 1);
+  assert.ok(h.document.getElementById("comments_wrapper"));
+});
+test("inspector list without a usable app falls back to requirejs", async (t) => {
+  const h = domHarness(t);
+  h.context.emberInspectorApps = [{ app: null }];
+  await h.load(modern);
+  await h.tick(1000);
+  assert.equal(h.observers.length, 1);
+  assert.ok(h.document.getElementById("comments_wrapper"));
+});
 test("index pages do not receive comments", async (t) => {
   const h = await ready(t, { route: "main--reader.index" });
   assert.equal(h.document.getElementById("comments_wrapper"), null);
