@@ -60,9 +60,22 @@ class PackagingTests(unittest.TestCase):
         self.assertNotEqual(self.package().returncode, 0)
 
     def test_invalid_versions_fail(self):
-        for version in ["0", "01.2", "65536", "1.2.3.4.5", "1.beta"]:
+        for version in ["0", "0.0.0", "01.2.3", "1.2", "1.5.0.0", "65536.0.0", "1.2.3-beta.1", "1.beta"]:
             with self.subTest(version=version):
                 self.manifest["version"] = version
+                self.assertNotEqual(self.package().returncode, 0)
+
+    def test_prerelease_version_name_is_accepted(self):
+        for name in ["1.2.3-beta.1", "1.2.3-rc.2"]:
+            with self.subTest(version_name=name):
+                self.manifest["version_name"] = name
+                result = self.package()
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_invalid_version_name_fails(self):
+        for name in ["1.2.3", "1.2.4-beta.1", "1.2.3-beta", "1.2.3-beta.0", "1.2.3-alpha.1", "v1.2.3-beta.1"]:
+            with self.subTest(version_name=name):
+                self.manifest["version_name"] = name
                 self.assertNotEqual(self.package().returncode, 0)
 
 

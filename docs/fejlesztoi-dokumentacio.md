@@ -122,11 +122,40 @@ szintaxisellenőrzést, egység- és DOM-teszteket lefedettségi küszöbbel,
 Prettier-ellenőrzést, manifest-validálást, csomagolást és SonarQube Cloud
 minőségkaput futtat. Részletek: [`.github/QUALITY.md`](../.github/QUALITY.md) (angol).
 
+## Verziózás
+
+A fork az `1.5.1`-es kiadástól [szemantikus verziózást](https://semver.org/lang/hu/)
+használ: `FŐ.MELLÉK.JAVÍTÁS`.
+
+- **JAVÍTÁS** (`1.5.0` → `1.5.1`): hibajavítás; a működés és a beállítások nem
+  változnak.
+- **MELLÉK** (`1.5.1` → `1.6.0`): új funkció vagy új oldal; a meglévő
+  beállítások és engedélyek megmaradnak.
+- **FŐ** (`1.x` → `2.0.0`): a felhasználónak tennie kell valamit (például újra
+  engedélyt adni), vagy megszűnik egy funkció.
+
+A korábbi kiadások négy tagú verziót használtak (`1.4.0.27`, `1.5.0.0`). Az
+`1.5.0.0` és az `1.5.0` ugyanaz a verzió, a böngésző is egyenlőnek veszi őket.
+
+**Béta és kiadásjelölt:** a `version` a leendő kiadás száma (pl. `1.6.0`), a
+`version_name` pedig `1.6.0-beta.1`, `1.6.0-beta.2`, … (kiadásjelöltnél
+`1.6.0-rc.1`). A böngészők a `version` mezőben csak számokat fogadnak el, ezért
+kell a külön `version_name`. A Chrome ezt mutatja a bővítménylistában, a Firefox
+viszont nem ismeri, ott a béta is `1.6.0`-ként látszik. A végleges kiadásból a
+`version_name` kikerül.
+
 ## Kiadás
 
-1. Emeld a `manifest.json` `version` mezőjét (négy tagú, pl. `1.4.0.27`).
-2. PR a `master`-be (a `quality` ellenőrzés kötelező).
-3. A CI által feltöltött `chrome-extension` artefaktum a bolti feltöltés alapja;
+1. Verzióemelő PR a `master`-be (`chore: release vX.Y.Z`): a `manifest.json`
+   `version` mezője, bétánál a `version_name` is. A `quality` ellenőrzés
+   kötelező; a csomagoló megbukik, ha a `version` nem `FŐ.MELLÉK.JAVÍTÁS`, vagy
+   a `version_name` nem `<version>-beta.N` / `<version>-rc.N`.
+2. Összefésülés után címke a `master`-en: `v` + a `version_name`, ha van,
+   különben a `version` (pl. `v1.6.0-beta.1`, `v1.6.0`).
+3. GitHub-kiadás ugyanazzal a címkével és címmel; béta és kiadásjelölt esetén
+   *Pre-release*. Melléklet: a `python3 .github/ci/package_extension.py`
+   kimenete `444hu_comments-vX.Y.Z.zip` néven.
+4. A CI által feltöltött `chrome-extension` artefaktum a bolti feltöltés alapja;
    a bolti publikálás kézi lépés.
 
 ## Ismert hiányosságok és kockázatok

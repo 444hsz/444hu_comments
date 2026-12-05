@@ -8,9 +8,18 @@ import zipfile
 root = Path.cwd()
 manifest = json.loads((root / "manifest.json").read_text())
 assert manifest["manifest_version"] == 3, "Expected Manifest V3"
-parts = manifest["version"].split(".")
-assert 1 <= len(parts) <= 4 and all(re.fullmatch(r"0|[1-9][0-9]*", x) and int(x) <= 65535 for x in parts)
-assert any(int(x) for x in parts), "Version must be nonzero"
+# Semantic versioning: "version" is MAJOR.MINOR.PATCH (browsers accept only
+# numbers there); a pre-release names itself in "version_name", for example
+# 1.6.0-beta.1, and keeps "version" at the release it leads to.
+version = manifest["version"]
+NUMBER = r"(?:0|[1-9][0-9]{0,4})"
+assert re.fullmatch(rf"{NUMBER}\.{NUMBER}\.{NUMBER}", version), f"version must be MAJOR.MINOR.PATCH, got {version!r}"
+parts = [int(x) for x in version.split(".")]
+assert all(x <= 65535 for x in parts), "Version parts must be at most 65535"
+assert any(parts), "Version must be nonzero"
+if "version_name" in manifest:
+    name = manifest["version_name"]
+    assert re.fullmatch(re.escape(version) + r"-(?:beta|rc)\.[1-9][0-9]*", name), f"version_name must be {version}-beta.N or {version}-rc.N, got {name!r}"
 resources = {"manifest.json"}
 references = list(manifest.get("icons", {}).values())
 for script in manifest.get("content_scripts", []):
