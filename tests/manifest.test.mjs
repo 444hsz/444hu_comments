@@ -34,7 +34,8 @@ test("the version follows semantic versioning", () => {
 test("nothing is granted at install time", () => {
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.content_scripts, undefined);
-  assert.deepEqual(manifest.permissions, ["scripting"]);
+  // alarms and storage carry the update check; neither shows a browser warning.
+  assert.deepEqual(manifest.permissions, ["alarms", "scripting", "storage"]);
 });
 
 test("page resources are web accessible on the same sites, including the site list", () => {
@@ -50,6 +51,7 @@ test("the options page and both background styles are declared", () => {
   assert.equal(manifest.background.service_worker, "background.js");
   assert.deepEqual(manifest.background.scripts, [
     "444hsz_sites.js",
+    "444hsz_update.js",
     "background.js",
   ]);
 });

@@ -109,6 +109,26 @@ kommentek változatlanul működnek. Ha a böngésző nem vitte át az engedély
 frissítés után megnyílik a beállítások oldal egy figyelmeztetéssel: kapcsold be
 újra a 444.hu-t.
 
+### 4. Új verzió jelzése
+
+A kézzel telepített bővítményt (kicsomagolt mappa vagy letöltött ZIP) a böngésző
+nem frissíti magától. Ezért a bővítmény naponta kétszer megnézi a GitHubon a
+[kiadások listáját](https://github.com/gszigethy/444hu_comments/releases). Ha
+van újabb verzió, az eszköztár-ikonon egy kis piros **„↑”** jelenik meg, és a
+beállítások oldal tetején leírás jelenik meg a lépésekkel:
+
+1. Töltsd le az új ZIP-et, és csomagold ki **ugyanabba a mappába**, ahol a régi
+   van. Git-klónnál elég a `git pull`. Más mappából betöltve a böngésző új
+   bővítménynek venné, és újra be kellene kapcsolnod az oldalakat.
+2. Chrome, Edge, Opera: `chrome://extensions` → a 444hsz kártyáján
+   **Újratöltés** (↻). Firefox: `about:debugging` → „Ez a Firefox” → újratöltés.
+
+Bétát csak az kap ajánlásként, aki már bétát használ; a végleges verziót
+használók csak végleges kiadásról kapnak jelzést. A keresés a beállítások oldal
+**Frissítések** részén kikapcsolható, és ott azonnal is elindítható
+(**Keresés most**). Boltból telepített példánynál a bővítmény nem keres, ott a
+bolt frissít.
+
 ## Beállítások (fogaskerék ikon)
 
 | Beállítás | Hatás |

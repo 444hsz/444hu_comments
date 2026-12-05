@@ -5,7 +5,7 @@
   "manifest_version": 3,
   "author": "nerblock",
   "description": "Kommenteld szabadon a 444.hu cikkeit!",
-  "permissions": ["scripting"],
+  "permissions": ["alarms", "scripting", "storage"],
   "optional_host_permissions": [
     "*://*.24.hu/*",
     "*://*.444.hu/*",
@@ -34,7 +34,7 @@
   ],
   "background": {
     "service_worker": "background.js",
-    "scripts": ["444hsz_sites.js", "background.js"]
+    "scripts": ["444hsz_sites.js", "444hsz_update.js", "background.js"]
   },
   "options_ui": {
     "page": "options.html",

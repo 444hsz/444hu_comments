@@ -132,3 +132,19 @@ input[type="checkbox"] {
   font-size: 0.8rem;
   color: var(--accent);
 }
+.update ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+.update p {
+  margin: 0 0 0.5rem;
+}
+.update a {
+  color: inherit;
+}
+.update-setting {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex: 1;
+}

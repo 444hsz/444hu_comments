@@ -54,6 +54,10 @@ Hibabejelentés és támogatás: bovitmeny@444hsz.com, illetve a GitHub Issues.
 2. Nyisd meg a `chrome://extensions` oldalt, kapcsold be a **Fejlesztői módot**.
 3. **Kicsomagolt bővítmény betöltése** → válaszd ki a repó mappáját.
 
+Új kiadásnál a bővítmény ikonján egy kis „↑” jelenik meg. A frissítés kézi:
+`git pull` (vagy az új ZIP kicsomagolása ugyanabba a mappába), majd
+**Újratöltés** a `chrome://extensions` oldalon.
+
 Telepíthető ZIP is készíthető: `python3 .github/ci/package_extension.py`
 (kimenet: `dist/444hu_comments.zip`).
 
@@ -65,6 +69,10 @@ tartalmaz telemetriát**. A hozzáférést bármikor visszavonhatod.
 A beállításokat a böngésző `localStorage`-ában tárolja. A kommentek betöltésekor
 viszont a böngésződ a Disqus szervereivel (`*.disqus.com`) kommunikál, amelyre
 a Disqus saját adatkezelési szabályai vonatkoznak.
+Az új verzió keresése naponta kétszer lekéri a GitHub nyilvános kiadáslistáját
+(`api.github.com`). A kérés nem visz magával adatot rólad vagy a beállításaidról,
+de a GitHub látja az IP-címedet. A keresés a beállítások oldalon kikapcsolható
+([részletek](docs/hasznalat.md#4-új-verzió-jelzése)).
 
 ## Dokumentáció
 

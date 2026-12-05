@@ -4,6 +4,7 @@
 (function () {
   var Sites = globalThis.Hsz444Sites;
   var Import = globalThis.Hsz444Import;
+  var Update = globalThis.Hsz444Update;
   // pending: slugs preselected by the import, not yet switched on.
   var state = { sites: [], excluded: [], granted: {}, pending: [] };
 
@@ -158,6 +159,60 @@
     render();
   }
 
+  function formatTime(timestamp) {
+    return new Date(timestamp).toLocaleString("hu-HU", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
+
+  // The banner and the status line, from the stored answer of the last check.
+  async function renderUpdate() {
+    var enabled = await Update.isEnabled(chrome);
+    var result = enabled ? await Update.lastResult(chrome) : null;
+    var latest = result && result.latest;
+    $("update-enabled").checked = enabled;
+    $("update-now").disabled = !enabled;
+    $("update").hidden = !latest;
+    if (latest) {
+      $("update-version").textContent = "v" + latest.version;
+      $("update-current").textContent =
+        "v" + Update.installedVersion(chrome.runtime.getManifest());
+      $("update-link").href = latest.url;
+      // Older stored answers have no download link yet.
+      $("update-download").href = latest.download || latest.url;
+    }
+    var status = "Az új verzió keresése ki van kapcsolva.";
+    if (enabled) {
+      status = result
+        ? "Utolsó keresés: " + formatTime(result.checkedAt) + ". "
+        : "Még nem volt keresés.";
+      if (result && result.error) {
+        status += "A GitHub nem volt elérhető (" + result.error + ").";
+      } else if (result) {
+        status += latest ? "Van új verzió." : "Ez a legújabb verzió.";
+      }
+    }
+    $("update-status").textContent = status;
+  }
+
+  async function checkNow() {
+    $("update-status").textContent = "Keresés…";
+    await Update.check(chrome, fetch);
+    await renderUpdate();
+  }
+
+  async function toggleUpdateCheck() {
+    await Update.setEnabled(chrome, $("update-enabled").checked);
+    // Switching off clears the icon; switching on asks GitHub at once.
+    await Update.check(chrome, fetch);
+    await renderUpdate();
+  }
+
+  function reportUpdateError(error) {
+    $("update-status").textContent = "A keresés nem sikerült: " + error.message;
+  }
+
   async function refresh() {
     for (var i = 0; i < state.sites.length; i++) {
       var site = state.sites[i];
@@ -232,10 +287,23 @@
     $("import-discard").addEventListener("click", discardImport);
     chrome.permissions.onAdded.addListener(refresh);
     chrome.permissions.onRemoved.addListener(refresh);
+    $("update-now").addEventListener("click", function () {
+      return checkNow().catch(reportUpdateError);
+    });
+    $("update-enabled").addEventListener("change", function () {
+      return toggleUpdateCheck().catch(reportUpdateError);
+    });
     await refresh();
+    await renderUpdate();
   }
 
-  var api = { init: init, state: state, toggle: toggle };
+  var api = {
+    init: init,
+    state: state,
+    toggle: toggle,
+    checkNow: checkNow,
+    toggleUpdateCheck: toggleUpdateCheck,
+  };
   globalThis.Hsz444Options = api;
   if (typeof module !== "undefined") module.exports = api;
   if (

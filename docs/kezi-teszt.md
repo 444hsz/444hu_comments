@@ -19,6 +19,12 @@ böngészőkonzol `[444hsz]` üzenetei.
    - megnyílik-e a beállítások oldal a „kapcsold be újra” üzenettel.
    Jegyezd fel, melyik történt; ez a legfontosabb nyitott kérdés.
 3. A bővítmény ikonjára kattintva megnyílik a beállítások oldal.
+4. **Új verzió jelzése:** írd át a kicsomagolt mappában a `manifest.json`
+   `version` mezőjét egy régebbire (pl. `1.4.0`), és töltsd újra a bővítményt.
+   A beállítások oldal **Keresés most** gombja után: piros „↑” az ikonon, az
+   ikon súgója „444hsz – új verzió: v…”, az oldal tetején a frissítés lépései
+   és a kiadás linkje. Kapcsold ki a keresést: eltűnik a jel és a leírás.
+   Állítsd vissza a verziót, töltsd újra: a jel nem jön vissza.
 
 ## B. Engedélykérés
 
