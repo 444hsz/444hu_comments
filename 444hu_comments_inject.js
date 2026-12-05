@@ -7,11 +7,25 @@ var lastUrl444hsz = null;
 (function () {
   let app, router;
 
+  // 444.hu's Ember application. The current build (Embroider + Vite) has no
+  // AMD loader and lists the app in globalThis.emberInspectorApps; older
+  // builds only expose it through requirejs("n3/app"), so that stays as a
+  // fallback for pages still served from the old build.
+  function findApp() {
+    var inspected = globalThis.emberInspectorApps;
+    if (Array.isArray(inspected)) {
+      var entry = inspected.find((item) => item?.app?.__container__);
+      if (entry) return entry.app;
+    }
+    if (typeof requirejs !== "function") return undefined;
+    return new requirejs("n3/app").default.NAMESPACES.find(
+      (namespace) => namespace.name === "n3",
+    );
+  }
+
   function waitForRouter() {
     try {
-      app = new requirejs("n3/app").default.NAMESPACES.find(
-        (namespace) => namespace.name === "n3",
-      );
+      app = findApp();
       router = app?.__container__.lookup("router:main");
       if (router?.currentRouteName != null) {
         start444hsz();
