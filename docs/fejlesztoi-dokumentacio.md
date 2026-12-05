@@ -16,14 +16,16 @@ Manifest V3 bővítmény, build lépés nélkül (nincs csomagoló vagy transpil
 | `placements.json` | Oldalankénti beszúrási szabályok a 444.hu-n kívüli oldalakra: `after`/`before`/`append` (CSS-választólisták, az első látható találat nyer) és opcionális `like` (a blokk szélességét/bal szélét ennek az elemnek a méretéhez igazítja) |
 | `444hsz_multisite_inject.js` | A lap saját kontextusában fut (web-accessible): a `444hsz:load` eseményre beállítja a Disqus globálisait (`disqus_url`, `disqus_config` csak `url`+`title`, azonosító nélkül), betölti az `embed.js`-t, betöltött Disqus esetén `DISQUS.reset`-et hív |
 | `444hu_comments.js` | Content script: `DOMContentLoaded` után a hoszt alapján kiválasztja a frontendet, és `<script type=module>`/`<link>` elemekkel beinjektálja az erőforrásokat; meta-elemekben átadja a bővítmény URL-jét és verzióját |
-| `444hu_comments_inject.js` | Az új (Ember alapú) 444.hu frontend modulja: megvárja a `n3/app` útválasztót, minden cikkoldalnál beszúrja a komment blokkot és a felső gombot, kezeli a beállításokat és a Disqus betöltését |
+| `444hu_comments_inject.js` | Az új (Ember alapú) 444.hu frontend modulja: megvárja az Ember alkalmazás útválasztóját, minden cikkoldalnál beszúrja a komment blokkot és a felső gombot, kezeli a beállításokat és a Disqus betöltését |
 | `444hu_comments_inject_legacy.js` | A régi blogmotor (aldomainek, pl. `jo.`, `geekz.`) támogatása |
 | `backburner.js` | Beágyazott Backburner.js ütemező (az Ember `afterRender` sorához) |
 | `444hu_comments.css`, `444hu_comments_legacy.css` | Megjelenés, sötét/világos téma, oldalsáv |
 | `images/` | Ikonok, logók |
 
 Az injektált kód a **lap saját JS-kontextusában** fut (nem izolált világban),
-mert az Ember privát konténerét (`requirejs("n3/app")`, `router:main`) éri el.
+mert az Ember privát konténerét (`globalThis.emberInspectorApps`, régi buildnél
+`requirejs("n3/app")`;
+`router:main`) éri el.
 Ezért a `web_accessible_resources` bejegyzés szükséges.
 
 ### Engedélyek és regisztráció
@@ -135,9 +137,11 @@ Az alábbiakat a kódolvasás és a 2026-10-07-i angol audit alapján gyűjtött
 ezek nem mind hibák, hanem javítandó/figyelendő pontok.
 
 - **Nincs `LICENSE` fájl**, miközben a Firefox-bolt MPL-2.0-t jelöl meg.
-- **Privát Ember-API-ra épül** (`requirejs("n3/app")`, `router:main`, DOM
-  szelektorok): egy 444-es oldalfrissítés eltörheti. A `waitForRouter()` ha az
-  API eltűnik, a végtelenségig, 200 ms-onként újrapróbál.
+- **Privát Ember-API-ra épül** (`globalThis.emberInspectorApps`, régi
+  buildnél `requirejs("n3/app")`, `router:main`, DOM szelektorok): egy
+  444-es oldalfrissítés eltörheti (2026 decemberében így tört el a régi
+  `requirejs` keresés). A `waitForRouter()` ha az API eltűnik, a
+  végtelenségig, 200 ms-onként újrapróbál.
 - A hosztválasztás a pontos `444.hu` névre illeszt; egy esetleges `www.444.hu`
   a **régi frontendet** kapná. Érdemes ellenőrizni, hogy a `www` mindig átirányít-e.
 - A `pageIsArticle()` 10 sikertelen várakozás után `undefined`-ot ad, ami
